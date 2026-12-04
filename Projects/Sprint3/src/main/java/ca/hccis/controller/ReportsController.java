@@ -26,6 +26,12 @@ import org.springframework.web.bind.annotation.PutMapping;
 @RestController
 @RequestMapping("/api")
 public class ReportsController {
+    @GetMapping("/test")
+    public String test() {
+        System.out.println(">>> GET USERS ENDPOINT CALLED <<<");
+
+        return "ReportsController is working!";
+    }
 
     private static final String PATH_NAME =
             "data/data_baird_richard.json";
@@ -35,6 +41,7 @@ public class ReportsController {
     // Read customer records from JSON
     private HashMap<String, createUser> readUsers() {
 
+        System.out.println(">>> READUSERS METHOD CALLED <<<");
         File file = new File(PATH_NAME);
 
         System.out.println("Reading JSON from: " +
@@ -54,6 +61,14 @@ public class ReportsController {
             HashMap<String, createUser> users =
                     gson.fromJson(reader, type);
 
+            System.out.println("Customers loaded: " +
+                    (users == null ? "NULL" : users.size()));
+
+            if (users != null) {
+                System.out.println("Customer usernames: " +
+                        users.keySet());
+            }
+
             return users == null ? new HashMap<>() : users;
 
         } catch (Exception e) {
@@ -64,12 +79,14 @@ public class ReportsController {
             );
         }
     }
-
-    // GET: Retrieve all customers
     @GetMapping("/users")
     public List<UserReport> getUsers() {
 
+        System.out.println(">>> GET USERS EXECUTED <<<");
+
         HashMap<String, createUser> users = readUsers();
+
+        System.out.println(">>> NUMBER OF USERS: " + users.size());
 
         List<UserReport> reports = new ArrayList<>();
 
@@ -79,6 +96,21 @@ public class ReportsController {
 
         return reports;
     }
+    // GET: Retrieve all customers
+
+//    @GetMapping("/users")
+//    public List<UserReport> getUsers() {
+//
+//        HashMap<String, createUser> users = readUsers();
+//
+//        List<UserReport> reports = new ArrayList<>();
+//
+//        for (createUser user : users.values()) {
+//            reports.add(new UserReport(user));
+//        }
+//
+//        return reports;
+//    }
 
     // GET: Retrieve one customer
     @GetMapping("/users/{username}")

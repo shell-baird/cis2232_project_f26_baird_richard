@@ -7,6 +7,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class OsrsApplication {
 
 	public static void main(String[] args) {
+		System.out.println(">>> STARTING MY OSRS APPLICATION <<<");
+
 		SpringApplication.run(OsrsApplication.class, args);
 	}
 

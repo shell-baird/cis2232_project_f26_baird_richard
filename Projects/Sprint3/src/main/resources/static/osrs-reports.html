@@ -193,9 +193,9 @@
     <p>Customer Orders and Sales Reporting Dashboard</p>
 
     <nav>
-        <a href="/osrs-reports.html">Dashboard</a>
-        <a href="/create-customer.html">Create Customer</a>
-        <a href="/search-customers.html">Search Customers</a>
+        <a href="osrs-reports.html">Dashboard</a>
+        <a href="create-customer.html">Create Customer</a>
+        <a href="search-customers.html">Search Customers</a>
     </nav>
 
 </header>
@@ -209,8 +209,12 @@
 
         <h2>Customer Data</h2>
 
-        <button id="refreshButton" onclick="loadDashboard()">
+        <button
+                id="refreshButton"
+                onclick="loadDashboard()">
+
             Refresh Reports
+
         </button>
 
         <p id="message" aria-live="polite">
@@ -294,7 +298,6 @@
 
             </select>
 
-
             <button onclick="exportCSV()">
                 Export CSV
             </button>
@@ -372,6 +375,8 @@
 
     // LOAD CUSTOMERS FROM JAVA REST API
 
+    // LOAD CUSTOMERS FROM JAVA REST API
+
     async function loadDashboard() {
 
         const button = document.getElementById("refreshButton");
@@ -386,30 +391,15 @@
             const response = await fetch("/api/users");
 
             if (!response.ok) {
-
                 throw new Error(
-                    "Unable to retrieve customer information."
+                    "Unable to retrieve customers. HTTP Status: " +
+                    response.status
                 );
-
             }
 
-            const data = await response.json();
+            customers = await response.json();
 
-            if (!Array.isArray(data)) {
-
-                throw new Error(
-                    "Unexpected customer data format."
-                );
-
-            }
-
-            customers = data;
-
-            // Load dashboard statistics
-
-            await loadSummary();
-
-            // Display customer information
+            loadSummary();
 
             displayCustomers();
 
@@ -418,18 +408,14 @@
                 customers.length +
                 " customer records loaded.";
 
-        }
-
-        catch (error) {
+        } catch (error) {
 
             document.getElementById("message").textContent =
                 "Connection error: " + error.message;
 
             console.error(error);
 
-        }
-
-        finally {
+        } finally {
 
             button.disabled = false;
 
@@ -440,39 +426,72 @@
 
     // LOAD SALES SUMMARY FROM JAVA REST API
 
-    async function loadSummary() {
+    // CALCULATE DASHBOARD STATISTICS FROM JSON
 
-        const response = await fetch(
-            "/api/reports/summary"
+    function loadSummary() {
+
+        const totalCustomers = customers.length;
+
+        const totalGold = customers.reduce(
+            (sum, user) =>
+                sum + Number(user.goldPurchaseAmount || 0),
+            0
         );
 
-        if (!response.ok) {
+        const totalSales = totalGold * GOLD_VALUE;
 
-            throw new Error(
-                "Unable to retrieve sales summary."
-            );
-
-        }
-
-        const summary = await response.json();
+        const averageGold = totalCustomers > 0
+            ? totalGold / totalCustomers
+            : 0;
 
 
         document.getElementById("totalCustomers").textContent =
-            summary.totalCustomers.toLocaleString();
-
+            formatNumber(totalCustomers);
 
         document.getElementById("totalGold").textContent =
-            formatNumber(summary.totalGold);
-
+            formatNumber(totalGold);
 
         document.getElementById("totalSales").textContent =
-            formatCurrency(summary.totalSales);
-
+            formatCurrency(totalSales);
 
         document.getElementById("averageGold").textContent =
-            formatNumber(summary.averageGold);
+            formatNumber(averageGold);
 
     }
+
+    // async function loadSummary() {
+    //
+    //     const response = await fetch(
+    //         "/api/reports/summary"
+    //     );
+    //
+    //     if (!response.ok) {
+    //
+    //         throw new Error(
+    //             "Unable to retrieve sales summary."
+    //         );
+    //
+    //     }
+    //
+    //     const summary = await response.json();
+    //
+    //
+    //     document.getElementById("totalCustomers").textContent =
+    //         summary.totalCustomers.toLocaleString();
+    //
+    //
+    //     document.getElementById("totalGold").textContent =
+    //         formatNumber(summary.totalGold);
+    //
+    //
+    //     document.getElementById("totalSales").textContent =
+    //         formatCurrency(summary.totalSales);
+    //
+    //
+    //     document.getElementById("averageGold").textContent =
+    //         formatNumber(summary.averageGold);
+    //
+    // }
 
 
     // FORMAT NUMBERS
@@ -832,6 +851,7 @@
 
 
     // AUTOMATICALLY LOAD DASHBOARD WHEN PAGE OPENS
+
 
     document.addEventListener(
         "DOMContentLoaded",
