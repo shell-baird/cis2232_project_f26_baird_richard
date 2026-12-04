@@ -2,3 +2,8 @@ Run the OsrsApplication file
 Once running, open broswer, go to: http://localhost:8080/ 
 (Should automatically be redirected to: http://localhost:8080/osrs-reports.html)
 Voila, from there, should be all gravy!
+
+Sprint 2 Requirements -
+Saves data to a file = should create a data folder, with a file inside called user_data.json.
+Will display the file in both the main dashboard, as well as the search customer page as well.
+Also allows for editing, and deleting entries from the search page.
