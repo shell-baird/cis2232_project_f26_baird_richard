@@ -6,4 +6,6 @@ Voila, from there, should be all gravy!
 Sprint 2 Requirements -
 Saves data to a file = should create a data folder, with a file inside called user_data.json.
 Will display the file in both the main dashboard, as well as the search customer page as well.
-Also allows for editing, and deleting entries from the search page.
+
+Sprint 3 Requirements -
+Allows for editing, and deleting entries from the file in the search page.
