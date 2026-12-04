@@ -1,0 +1,4 @@
+Run the OsrsApplication file
+Once running, open broswer, go to: http://localhost:8080/ 
+(Should automatically be redirected to: http://localhost:8080/osrs-reports.html)
+Voila, from there, should be all gravy!
