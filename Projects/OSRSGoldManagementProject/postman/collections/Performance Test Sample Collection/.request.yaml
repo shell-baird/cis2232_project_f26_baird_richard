@@ -1,0 +1,7 @@
+$kind: http-request
+name: ""
+url: http://localhost:8080/api/osrs/search?search=zulrah
+method: GET
+queryParams:
+  search: zulrah
+order: 1000

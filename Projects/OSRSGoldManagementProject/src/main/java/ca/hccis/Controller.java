@@ -27,11 +27,13 @@ public class Controller {
 
     public static void main(String[] args) throws IOException {
 
-        String mainMenu =
+
+                String mainMenu =
                 "Welcome to the OSRS Gold purchasing tool\n" +
                         "Options:\n" +
                         "A - Add a new order\n" +
                         "V - View an existing order\n" +
+                        "E - Edit an existing order\n" +
                         "X - Exit application\n";
 
         System.out.println(mainMenu);
@@ -125,6 +127,68 @@ public class Controller {
 
                     System.out.println("----------------------");
                 }
+
+                break;
+            }
+            case "E": {
+
+                File file = new File(PATH_NAME);
+
+                if (!file.exists()) {
+                    System.out.println("There are no orders to edit.");
+                    break;
+                }
+
+                Gson gson = new GsonBuilder()
+                        .setPrettyPrinting()
+                        .create();
+
+                Type type = new TypeToken<HashMap<String, createUser>>() {
+                }.getType();
+
+                try (FileReader reader = new FileReader(file)) {
+                    users = gson.fromJson(reader, type);
+                }
+
+                if (users == null || users.isEmpty()) {
+                    System.out.println("There are no orders to edit.");
+                    break;
+                }
+
+                // Display existing orders
+                System.out.println("Existing Orders:");
+
+                for (String username : users.keySet()) {
+                    System.out.println("- " + username);
+                }
+
+                // Ask which order to edit
+                System.out.println("Enter the username of the order you want to edit:");
+                String username = scanner.nextLine();
+
+                // Check whether the username exists
+                if (!users.containsKey(username)) {
+                    System.out.println("No order found for that username.");
+                    break;
+                }
+
+                // Retrieve the existing user
+                createUser editUser = users.get(username);
+
+                System.out.println("Editing order for: " + username);
+
+                // Collect updated information
+                editUser.getInformation();
+
+                // Update the HashMap
+                users.put(username, editUser);
+
+                // Save changes to JSON
+                try (FileWriter writer = new FileWriter(file)) {
+                    gson.toJson(users, writer);
+                }
+
+                System.out.println("Order successfully updated!");
 
                 break;
             }

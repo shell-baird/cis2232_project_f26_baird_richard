@@ -68,6 +68,18 @@
             font-size: 15px;
         }
 
+        input:focus {
+            outline: 2px solid #d4a017;
+        }
+
+        input.invalid {
+            border: 2px solid #f87171;
+        }
+
+        input.valid {
+            border: 2px solid #4ade80;
+        }
+
         button {
             margin-top: 25px;
             padding: 13px 22px;
@@ -91,8 +103,14 @@
             line-height: 1.5;
         }
 
+        #usernameMessage {
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
         .success { color: #4ade80; }
         .error { color: #f87171; }
+        .muted { color: #9ca3af; }
 
         footer {
             text-align: center;
@@ -124,7 +142,18 @@
         <form id="customerForm">
 
             <label for="userName">Username</label>
-            <input type="text" id="userName" required maxlength="50">
+
+            <input
+                    type="text"
+                    id="userName"
+                    required
+                    maxlength="50"
+                    autocomplete="username"
+            >
+
+            <p id="usernameMessage" class="muted">
+                Enter a username to check availability.
+            </p>
 
             <label for="characterName">Character Name</label>
             <input type="text" id="characterName" required maxlength="50">
@@ -136,6 +165,7 @@
             <input type="text" id="userAddress" required maxlength="200">
 
             <label for="goldPurchaseAmount">Gold Purchase Amount</label>
+
             <input
                     type="number"
                     id="goldPurchaseAmount"
@@ -163,53 +193,282 @@
 
     const form = document.getElementById("customerForm");
 
+    const usernameInput = document.getElementById("userName");
+
+    const usernameMessage =
+        document.getElementById("usernameMessage");
+
+    const submitButton =
+        document.getElementById("submitButton");
+
+    const message = document.getElementById("message");
+
+    let usernameAvailable = false;
+
+    let usernameChecked = false;
+
+    let checkingUsername = false;
+
+    let checkRequestNumber = 0;
+
+
+    // CHECK WHETHER USERNAME ALREADY EXISTS
+
+    async function checkUsername() {
+
+        const username = usernameInput.value.trim();
+
+        const requestNumber = ++checkRequestNumber;
+
+        usernameAvailable = false;
+
+        usernameChecked = false;
+
+        usernameInput.classList.remove("valid", "invalid");
+
+        if (!username) {
+
+            usernameMessage.textContent =
+                "Enter a username to check availability.";
+
+            usernameMessage.className = "muted";
+
+            return false;
+
+        }
+
+        checkingUsername = true;
+
+        usernameMessage.textContent =
+            "Checking username availability...";
+
+        usernameMessage.className = "muted";
+
+        try {
+
+            // RETRIEVE EXISTING CUSTOMERS
+
+            const response = await fetch("/api/users", {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Unable to check username availability."
+                );
+
+            }
+
+            const customers = await response.json();
+
+            // IGNORE OUTDATED REQUESTS
+
+            if (requestNumber !== checkRequestNumber) {
+                return false;
+            }
+
+            // CASE-INSENSITIVE USERNAME COMPARISON
+
+            const exists = customers.some(customer =>
+                customer.userName &&
+                customer.userName.trim().toLowerCase() ===
+                username.toLowerCase()
+            );
+
+            usernameChecked = true;
+
+            if (exists) {
+
+                usernameAvailable = false;
+
+                usernameInput.classList.add("invalid");
+
+                usernameMessage.textContent =
+                    "This username is already taken. Please choose another.";
+
+                usernameMessage.className = "error";
+
+                return false;
+
+            } else {
+
+                usernameAvailable = true;
+
+                usernameInput.classList.add("valid");
+
+                usernameMessage.textContent =
+                    "Username is available!";
+
+                usernameMessage.className = "success";
+
+                return true;
+
+            }
+
+        } catch (error) {
+
+            if (requestNumber === checkRequestNumber) {
+
+                usernameMessage.textContent = error.message;
+
+                usernameMessage.className = "error";
+
+                usernameChecked = false;
+
+            }
+
+            return false;
+
+        } finally {
+
+            if (requestNumber === checkRequestNumber) {
+                checkingUsername = false;
+            }
+
+        }
+
+    }
+
+
+    // CHECK USERNAME WHEN USER LEAVES THE FIELD
+
+    usernameInput.addEventListener("blur", checkUsername);
+
+
+    // RESET VALIDATION WHEN USER CHANGES USERNAME
+
+    usernameInput.addEventListener("input", function() {
+
+        checkRequestNumber++;
+
+        usernameAvailable = false;
+
+        usernameChecked = false;
+
+        usernameInput.classList.remove("valid", "invalid");
+
+        usernameMessage.textContent =
+            "Username needs to be checked.";
+
+        usernameMessage.className = "muted";
+
+    });
+
+
+    // CREATE CUSTOMER
+
     form.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
-        const button = document.getElementById("submitButton");
-        const message = document.getElementById("message");
+        const button = submitButton;
+
+        if (checkingUsername) {
+
+            message.textContent =
+                "Please wait while the username is checked.";
+
+            message.className = "error";
+
+            return;
+
+        }
+
+        // ALWAYS CHECK USERNAME AGAIN BEFORE SUBMITTING
+
+        const available = await checkUsername();
+
+        if (!available) {
+
+            message.textContent =
+                "Please choose an available username before continuing.";
+
+            message.className = "error";
+
+            return;
+
+        }
+
 
         const customer = {
-            userName: document.getElementById("userName").value.trim(),
-            characterName: document.getElementById("characterName").value.trim(),
-            userEmail: document.getElementById("userEmail").value.trim(),
-            userAddress: document.getElementById("userAddress").value.trim(),
+
+            userName: usernameInput.value.trim(),
+
+            characterName: document.getElementById(
+                "characterName"
+            ).value.trim(),
+
+            userEmail: document.getElementById(
+                "userEmail"
+            ).value.trim(),
+
+            userAddress: document.getElementById(
+                "userAddress"
+            ).value.trim(),
+
             goldPurchaseAmount: Number(
-                document.getElementById("goldPurchaseAmount").value
+                document.getElementById(
+                    "goldPurchaseAmount"
+                ).value
             )
+
         };
+
+
+        // VALIDATE GOLD AMOUNT
 
         if (!Number.isFinite(customer.goldPurchaseAmount) ||
             customer.goldPurchaseAmount < 0) {
 
-            message.textContent = "Please enter a valid gold amount.";
+            message.textContent =
+                "Please enter a valid gold amount.";
+
             message.className = "error";
+
             return;
+
         }
 
+
         button.disabled = true;
+
         message.textContent = "Saving customer...";
-        message.className = "";
+
+        message.className = "muted";
+
 
         try {
 
             const response = await fetch("/api/users", {
+
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify(customer)
+
             });
+
 
             const result = await response.json();
 
+
             if (!response.ok) {
+
                 throw new Error(
-                    result.detail || result.message ||
+                    result.detail ||
+                    result.message ||
                     "Unable to create customer."
                 );
+
             }
+
 
             message.textContent =
                 "Customer " + result.userName +
@@ -217,11 +476,25 @@
 
             message.className = "success";
 
+
             form.reset();
+
+            usernameAvailable = false;
+
+            usernameChecked = false;
+
+            usernameInput.classList.remove("valid", "invalid");
+
+            usernameMessage.textContent =
+                "Enter a username to check availability.";
+
+            usernameMessage.className = "muted";
+
 
         } catch (error) {
 
             message.textContent = error.message;
+
             message.className = "error";
 
         } finally {

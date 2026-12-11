@@ -1,0 +1,754 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OSRS Grand Exchange Price Lookup</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: #f9fafb;
+        }
+
+        header {
+            background: #1f2937;
+            padding: 25px;
+            border-bottom: 3px solid #d4a017;
+        }
+
+        header h1 {
+            color: #f5c542;
+            margin: 0;
+        }
+
+        header p {
+            color: #cbd5e1;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        nav a {
+            color: #f5c542;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: #1f2937;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #f5c542;
+        }
+
+        .search-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 1px solid #64748b;
+            border-radius: 5px;
+            background: #374151;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #d4a017;
+            color: #111827;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #f5c542;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 18px;
+            color: #9ca3af;
+        }
+
+        .success {
+            color: #4ade80 !important;
+        }
+
+        .error {
+            color: #f87171 !important;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #374151;
+        }
+
+        th {
+            background: #374151;
+            color: #f5c542;
+        }
+
+        tr:hover {
+            background: #374151;
+        }
+
+        .buy-price {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .sell-price {
+            color: #f5c542;
+            font-weight: bold;
+        }
+
+        .item-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 180px;
+        }
+
+        .item-icon {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+        }
+
+        .item-name-text {
+            font-weight: bold;
+        }
+
+        .real-value {
+            color: #4ade80;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .real-value-sell {
+            color: #f5c542;
+            font-weight: bold;
+            white-space: nowrap;
+            margin-top: 5px;
+        }
+
+        .members {
+            color: #f5c542;
+        }
+
+        .free {
+            color: #4ade80;
+        }
+
+        .muted {
+            color: #9ca3af;
+        }
+
+        footer {
+            text-align: center;
+            color: #9ca3af;
+            padding: 25px;
+        }
+
+        @media (max-width: 600px) {
+
+            header {
+                padding: 20px;
+            }
+
+            main {
+                padding: 12px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .search-container {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>OSRS Gold Management</h1>
+
+    <p>Grand Exchange Price Lookup</p>
+
+    <nav>
+
+        <a href="osrs-reports.html">Dashboard</a>
+
+        <a href="create-customer.html">Create Customer</a>
+
+        <a href="search-customers.html">Search Customers</a>
+
+        <a href="osrs-prices.html">Price Lookup</a>
+
+    </nav>
+
+</header>
+
+<main>
+
+    <!-- SEARCH PANEL -->
+
+    <section class="panel">
+
+        <h2>Grand Exchange Item Search</h2>
+
+        <p>
+            Search for an OSRS item to retrieve its latest
+            Grand Exchange prices and estimated real-world value.
+        </p>
+
+        <form id="searchForm">
+
+            <div class="search-container">
+
+                <input
+                        type="search"
+                        id="itemSearch"
+                        placeholder="Enter item name (e.g. Abyssal whip)"
+                        required
+                        maxlength="100"
+                >
+
+                <button type="submit" id="searchButton">
+                    Search Prices
+                </button>
+
+            </div>
+
+        </form>
+
+        <p id="message" role="status" aria-live="polite">
+            Enter an item name to begin searching.
+        </p>
+
+    </section>
+
+
+    <!-- RESULTS PANEL -->
+
+    <section class="panel">
+
+        <h2>Price Results</h2>
+
+        <p id="resultCount" class="muted">
+            No items searched.
+        </p>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th>Item ID</th>
+
+                    <th>Item Name</th>
+
+                    <th>Instant Buy (High)</th>
+
+                    <th>Instant Sell (Low)</th>
+
+                    <th>Real World Value (CAD)</th>
+
+                    <th>Membership</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody id="priceTable">
+
+                <tr>
+
+                    <td colspan="6">
+                        Search for an item to view its prices.
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+
+    OSRS Gold Management System | Grand Exchange Prices
+
+</footer>
+
+
+<script>
+
+    // GOLD CONVERSION RATE
+
+    const GOLD_VALUE = 0.00000025;
+
+
+    // SEARCH FORM
+
+    const searchForm = document.getElementById("searchForm");
+
+    searchForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const search = document.getElementById(
+            "itemSearch"
+        ).value.trim();
+
+        const button = document.getElementById("searchButton");
+
+        const message = document.getElementById("message");
+
+        const table = document.getElementById("priceTable");
+
+        if (!search) {
+
+            message.textContent = "Please enter an item name.";
+
+            message.className = "error";
+
+            return;
+
+        }
+
+        button.disabled = true;
+
+        message.textContent = "Searching OSRS Wiki prices...";
+
+        message.className = "";
+
+        table.replaceChildren();
+
+        try {
+
+            // GRAPHQL QUERY
+
+            const query = `
+                query ($search: String!) {
+                    searchItems(search: $search) {
+                        id
+                        name
+                        icon
+                        high
+                        low
+                        members
+                        highTime
+                        lowTime
+                    }
+                }
+            `;
+
+
+            // SEND GRAPHQL REQUEST TO SPRING BOOT
+
+            const response = await fetch("/graphql", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    query: query,
+
+                    variables: {
+                        search: search
+                    }
+
+                })
+
+            });
+
+
+            // HANDLE HTTP ERRORS
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Unable to communicate with the GraphQL server."
+                );
+
+            }
+
+            const result = await response.json();
+
+
+            // HANDLE GRAPHQL ERRORS
+
+            if (result.errors && result.errors.length > 0) {
+
+                throw new Error(
+                    result.errors[0].message
+                );
+
+            }
+
+
+            // RETRIEVE GRAPHQL RESULTS
+
+            const items = result.data.searchItems;
+
+
+            // DISPLAY RESULTS
+
+            displayPrices(items);
+
+            if (items.length === 0) {
+
+                message.textContent =
+                    "No matching OSRS items were found.";
+
+                message.className = "error";
+
+            } else {
+
+                message.textContent =
+                    "Successfully retrieved item prices!";
+
+                message.className = "success";
+
+            }
+
+        } catch (error) {
+
+            message.textContent = error.message;
+
+            message.className = "error";
+
+            console.error("GraphQL Error:", error);
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+    });
+
+
+    // DISPLAY PRICE RESULTS
+
+    function displayPrices(items) {
+
+        const table = document.getElementById("priceTable");
+
+        table.replaceChildren();
+
+        document.getElementById("resultCount").textContent =
+            items.length + " matching items found.";
+
+
+        if (items.length === 0) {
+
+            const row = table.insertRow();
+
+            const cell = row.insertCell();
+
+            cell.colSpan = 6;
+
+            cell.textContent = "No matching items found.";
+
+            return;
+
+        }
+
+
+        items.forEach(item => {
+
+            const row = table.insertRow();
+
+
+            // ITEM ID
+
+            const idCell = row.insertCell();
+
+            idCell.textContent = item.id;
+
+
+            // ITEM NAME AND IMAGE
+
+            const nameCell = row.insertCell();
+
+            nameCell.className = "item-name-cell";
+
+
+            // CREATE ITEM IMAGE
+
+            if (item.icon) {
+
+                const icon = document.createElement("img");
+
+                icon.className = "item-icon";
+
+                icon.alt = item.name;
+
+                icon.loading = "lazy";
+
+                icon.src =
+                    "https://oldschool.runescape.wiki/images/" +
+                    encodeURIComponent(
+                        item.icon.replace(/ /g, "_")
+                    );
+
+                icon.onerror = function() {
+                    this.style.display = "none";
+                };
+
+                nameCell.appendChild(icon);
+
+            }
+
+
+            // CREATE ITEM NAME
+
+            const nameText = document.createElement("span");
+
+            nameText.textContent = item.name;
+
+            nameText.className = "item-name-text";
+
+            nameCell.appendChild(nameText);
+
+
+            // INSTANT BUY PRICE
+
+            const highCell = row.insertCell();
+
+            if (item.high !== null && item.high !== undefined) {
+
+                highCell.textContent =
+                    formatGold(item.high) + " GP";
+
+                highCell.className = "buy-price";
+
+            } else {
+
+                highCell.textContent = "No data";
+
+            }
+
+
+            // INSTANT SELL PRICE
+
+            const lowCell = row.insertCell();
+
+            if (item.low !== null && item.low !== undefined) {
+
+                lowCell.textContent =
+                    formatGold(item.low) + " GP";
+
+                lowCell.className = "sell-price";
+
+            } else {
+
+                lowCell.textContent = "No data";
+
+            }
+
+
+            // REAL WORLD VALUE
+
+            const realValueCell = row.insertCell();
+
+
+            // INSTANT BUY REAL WORLD VALUE
+
+            if (item.high !== null && item.high !== undefined) {
+
+                const buyValue =
+                    calculateGoldValue(item.high);
+
+                const buyText = document.createElement("div");
+
+                buyText.className = "real-value";
+
+                buyText.textContent =
+                    "Buy: " + formatCAD(buyValue);
+
+                realValueCell.appendChild(buyText);
+
+            } else {
+
+                const buyText = document.createElement("div");
+
+                buyText.textContent = "Buy: No data";
+
+                realValueCell.appendChild(buyText);
+
+            }
+
+
+            // INSTANT SELL REAL WORLD VALUE
+
+            if (item.low !== null && item.low !== undefined) {
+
+                const sellValue =
+                    calculateGoldValue(item.low);
+
+                const sellText = document.createElement("div");
+
+                sellText.className = "real-value-sell";
+
+                sellText.textContent =
+                    "Sell: " + formatCAD(sellValue);
+
+                realValueCell.appendChild(sellText);
+
+            } else {
+
+                const sellText = document.createElement("div");
+
+                sellText.textContent = "Sell: No data";
+
+                realValueCell.appendChild(sellText);
+
+            }
+
+
+            // MEMBERSHIP STATUS
+
+            const membershipCell = row.insertCell();
+
+            if (item.members) {
+
+                membershipCell.textContent = "Members";
+
+                membershipCell.className = "members";
+
+            } else {
+
+                membershipCell.textContent = "Free-to-play";
+
+                membershipCell.className = "free";
+
+            }
+
+        });
+
+    }
+
+
+    // CONVERT OSRS GOLD INTO REAL WORLD VALUE
+
+    function calculateGoldValue(goldAmount) {
+
+        return goldAmount * GOLD_VALUE;
+
+    }
+
+
+    // FORMAT GOLD VALUES
+
+    function formatGold(value) {
+
+        return Number(value).toLocaleString(
+            "en-CA",
+            {
+                maximumFractionDigits: 2
+            }
+        );
+
+    }
+
+
+    // FORMAT CAD VALUES
+
+    function formatCAD(value) {
+
+        return Number(value).toLocaleString(
+            "en-CA",
+            {
+                style: "currency",
+                currency: "CAD",
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        );
+
+    }
+
+</script>
+
+</body>
+
+</html>
